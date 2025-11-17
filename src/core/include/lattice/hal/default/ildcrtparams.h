@@ -352,7 +352,7 @@ public:
         return 1;
     }
 
-protected:
+public:
     std::ostream& doprint(std::ostream& out) const override {
         out << "ILDCRTParams ";
         ElemParams<IntType>::doprint(out);

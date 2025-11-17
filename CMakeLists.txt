@@ -33,6 +33,9 @@ set(OPENFHE_VERSION ${OPENFHE_VERSION_MAJOR}.${OPENFHE_VERSION_MINOR}.${OPENFHE_
 set(CMAKE_CXX_STANDARD 17)
 set(CXX_STANDARD_REQUIRED ON)
 
+# Set the default build type to debug
+set(CMAKE_BUILD_TYPE "Debug")
+
 #--------------------------------------------------------------------
 # Build options
 #--------------------------------------------------------------------
@@ -60,12 +63,12 @@ if (EMSCRIPTEN)
     set(WITH_OPENMP OFF)
     message("OpenMP is not supported by Emscripten")
 else()
-    option(BUILD_SHARED "Set to ON to build shared versions of the library"            ON  )
-    option(BUILD_STATIC "Set to ON to build static versions of the library"            OFF )
-    option(BUILD_UNITTESTS "Set to ON to build unit tests for the library"             ON  )
-    option(BUILD_EXAMPLES "Set to ON to build examples for the library"                ON  )
-    option(BUILD_BENCHMARKS "Set to ON to build benchmarks for the library"            ON  )
-    option(WITH_OPENMP "Use OpenMP to enable <omp.h>"                                  ON  )
+    option( BUILD_SHARED "Set to ON to build shared versions of the library"         ON  )
+    option( BUILD_STATIC "Set to ON to build static versions of the library"         ON  ) # Set static build as it is needed
+    option( BUILD_UNITTESTS "Set to ON to build unit tests for the library"          OFF  )
+    option( BUILD_EXAMPLES "Set to ON to build examples for the library"             OFF  )
+    option( BUILD_BENCHMARKS "Set to ON to build benchmarks for the library"         OFF  )
+    option( WITH_OPENMP "Use OpenMP to enable <omp.h>"                               ON  )
 endif()
 
 option(BUILD_EXTRAS "Set to ON to build extras for the library"                        OFF )
@@ -162,8 +165,9 @@ else()
     set(NATIVE_OPT "")
 endif()
 
-set(C_COMPILE_FLAGS "-Wall -Werror -O3 ${NATIVE_OPT} -DOPENFHE_VERSION=${OPENFHE_VERSION}")
-set(CXX_COMPILE_FLAGS "-Wall -Werror -O3 ${NATIVE_OPT} -DOPENFHE_VERSION=${OPENFHE_VERSION} ${IGNORE_WARNINGS}")
+# Remove -O3 from the compile flags and replace with -O0 for debugging
+set(C_COMPILE_FLAGS "-Wall -Werror -O0 ${NATIVE_OPT} -DOPENFHE_VERSION=${OPENFHE_VERSION}")
+set(CXX_COMPILE_FLAGS "-Wall -Werror -O0 ${NATIVE_OPT} -DOPENFHE_VERSION=${OPENFHE_VERSION} ${IGNORE_WARNINGS}")
 
 if(EMSCRIPTEN)
     set(EMSCRIPTEN_IGNORE_WARNINGS "-Wno-unused-but-set-variable -Wno-unknown-warning-option")
@@ -193,11 +197,11 @@ if(UNIX AND NOT APPLE AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
 endif()
 
 if(BUILD_STATIC)
-    set(OpenFHE_STATIC_LIBS OPENFHEcore_static OPENFHEpke_static OPENFHEbinfhe_static)
+    set(OpenFHE_STATIC_LIBS OPENFHEcore_static OPENFHEpke_static OPENFHEbinfhe_static OPENFHEhook_static) # Add hook build
 endif()
 
 if(BUILD_SHARED)
-    set(OpenFHE_SHARED_LIBS OPENFHEcore OPENFHEpke OPENFHEbinfhe)
+    set(OpenFHE_SHARED_LIBS OPENFHEcore OPENFHEpke OPENFHEbinfhe OPENFHEhook) # Add hook build
 endif()
 
 set(OpenFHE_PACKAGE_LIBS ${OpenFHE_STATIC_LIBS} ${OpenFHE_SHARED_LIBS})
@@ -655,9 +659,14 @@ if(BUILD_UNITTESTS)
 endif()
 
 ### add each of the subdirs of src
+
+# Add the hook library
+add_subdirectory(src/hook)
+
 add_subdirectory(src/core)
 add_subdirectory(src/pke)
 add_subdirectory(src/binfhe)
+
 
 ### build the google test handlers
 ###if(BUILD_UNITTESTS)
