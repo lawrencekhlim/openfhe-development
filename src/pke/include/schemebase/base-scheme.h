@@ -54,6 +54,7 @@
 #include <string>
 #include <memory>
 #include <utility>
+#include <scheme/ckksrns/ckksrns-fhe.h>
 
 /**
  * @namespace lbcrypto
@@ -1409,6 +1410,13 @@ public:
     }
 
     // SCHEMESWITCHING methods
+    std::pair<Ciphertext<Element>, Ciphertext<Element>>
+                EvalBootstrapDensePartial(ConstCiphertext<Element> ciphertext, uint32_t numIterations = 1,
+                                          uint32_t precision = 0) const {
+        VerifyFHEEnabled(__func__);
+
+        return dynamic_cast<lbcrypto::FHECKKSRNS *>(m_FHE.get())->EvalBootstrapDensePartial(ciphertext, numIterations, precision);
+    }
 
     LWEPrivateKey EvalCKKStoFHEWSetup(const SchSwchParams& params) {
         VerifySchemeSwitchEnabled(__func__);
@@ -1719,7 +1727,9 @@ protected:
     std::shared_ptr<LeveledSHEBase<Element>> m_LeveledSHE;
     std::shared_ptr<AdvancedSHEBase<Element>> m_AdvancedSHE;
     std::shared_ptr<MultipartyBase<Element>> m_Multiparty;
+public:
     std::shared_ptr<FHEBase<Element>> m_FHE;
+protected:
     std::shared_ptr<FHEBase<Element>> m_SchemeSwitch;
 };
 

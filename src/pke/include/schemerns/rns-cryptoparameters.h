@@ -1348,7 +1348,7 @@ public:
         return m_MPIntBootCiphertextCompressionLevel;
     }
 
-protected:
+public:
     /////////////////////////////////////
     // PrecomputeCRTTables
     /////////////////////////////////////
