@@ -1397,7 +1397,7 @@ public:
         return m_ckksDataType;
     }
 
-protected:
+public:
     /////////////////////////////////////
     // PrecomputeCRTTables
     /////////////////////////////////////
