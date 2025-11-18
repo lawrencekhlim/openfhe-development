@@ -61,7 +61,7 @@ namespace lbcrypto {
  * It provides virtual methods for encoding and decoding of data.
  */
 class PlaintextImpl {
-protected:
+public:
     enum PtxtPolyType { IsPoly, IsDCRTPoly, IsNativePoly };
 
     bool isEncoded{false};
@@ -97,7 +97,6 @@ protected:
     */
     virtual bool CompareTo(const PlaintextImpl& other) const = 0;
 
-public:
     PlaintextImpl(const std::shared_ptr<Poly::Params>& vp, EncodingParams ep, PlaintextEncodings encoding,
                   SCHEME schemeTag = SCHEME::INVALID_SCHEME)
         : typeFlag(IsPoly),

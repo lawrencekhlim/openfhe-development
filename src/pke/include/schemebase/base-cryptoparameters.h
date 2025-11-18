@@ -209,6 +209,7 @@ protected:
         out << "Encoding Parameters: " << *m_encodingParams << std::endl;
     }
 
+public:
     // element-specific parameters
     std::shared_ptr<typename Element::Params> m_params;
 
