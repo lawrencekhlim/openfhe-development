@@ -2097,9 +2097,9 @@ std::vector<uint32_t> FHECKKSRNS::FindSlotsToCoeffsRotationIndices(uint32_t slot
     indexList.reserve(indexListSz);
 
     for (int32_t s = 0; s < int32_t(levelBudget); s++) {
-        for (int32_t j = 0; j < g; j++) {
-            indexList.emplace_back(
-                ReduceRotation((j - (numRotations + 1) / 2 + 1) * (1 << (s * layersCollapse)), M / 4));
+        const uint32_t scalingFactor = 1U << (s * layersCollapse);
+        for (int32_t j = (1 - (numRotations + 1) / 2); j <= static_cast<int32_t>(g); ++j) {
+            indexList.emplace_back(ReduceRotation(j * scalingFactor, M / 4));
         }
         for (size_t i = 0; i < b; ++i) {
             indexList.emplace_back(ReduceRotation((g * i) * scalingFactor, M / 4));
