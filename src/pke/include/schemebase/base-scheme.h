@@ -48,6 +48,7 @@
 
 #include "utils/exception.h"
 #include "utils/caller_info.h"
+#include "scheme/ckksrns/ckksrns-fhe.h"
 
 #include <vector>
 #include <map>
@@ -78,7 +79,7 @@ class SchemeBase {
     using DggType  = typename Element::DggType;
     using TugType  = typename Element::TugType;
 
-protected:
+public:
     inline void CheckMultipartyDecryptCompatibility(ConstCiphertext<Element>& ciphertext, CALLER_INFO_ARGS_HDR) const {
         if (ciphertext->NumberCiphertextElements() > 2) {
             std::string errorMsg(std::string("ciphertext's number of elements is [") +
@@ -1424,9 +1425,9 @@ public:
 
     void EvalBootstrapSetup(const CryptoContextImpl<Element>& cc, const std::vector<uint32_t>& levelBudget = {5, 4},
                             const std::vector<uint32_t>& dim1 = {0, 0}, uint32_t slots = 0,
-                            uint32_t correctionFactor = 0, bool precompute = true) {
+                            uint32_t correctionFactor = 0, bool precompute = true, int32_t modevallevels = -1) {
         VerifyFHEEnabled(__func__);
-        m_FHE->EvalBootstrapSetup(cc, levelBudget, dim1, slots, correctionFactor, precompute);
+        m_FHE->EvalBootstrapSetup(cc, levelBudget, dim1, slots, correctionFactor, precompute, modevallevels);
         return;
     }
 
@@ -1446,6 +1447,14 @@ public:
                                       uint32_t precision = 0) const {
         VerifyFHEEnabled(__func__);
         return m_FHE->EvalBootstrap(ciphertext, numIterations, precision);
+    }
+
+    std::pair<Ciphertext<Element>, Ciphertext<Element>>
+            EvalBootstrapDensePartial(ConstCiphertext<Element> ciphertext, uint32_t numIterations = 1,
+                                      uint32_t precision = 0) const {
+        VerifyFHEEnabled(__func__);
+
+        return dynamic_cast<lbcrypto::FHECKKSRNS *>(m_FHE.get())->EvalBootstrapDensePartial(ciphertext, numIterations, precision);
     }
 
     // SCHEMESWITCHING methods
@@ -1751,7 +1760,7 @@ public:
         return out;
     }
 
-protected:
+public:
     std::shared_ptr<ParameterGenerationBase<Element>> m_ParamsGen;
     std::shared_ptr<PKEBase<Element>> m_PKE;
     std::shared_ptr<KeySwitchBase<Element>> m_KeySwitch;

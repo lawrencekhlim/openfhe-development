@@ -238,7 +238,7 @@ public:
         return ss.str();
     }
 
-protected:
+public:
     void PrintValue(std::ostream& out) const override {
         out << GetFormattedValues(8) << std::endl;
     }

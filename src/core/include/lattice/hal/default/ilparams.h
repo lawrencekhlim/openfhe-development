@@ -152,7 +152,7 @@ public:
         return 1;
     }
 
-protected:
+public:
     std::ostream& doprint(std::ostream& out) const override {
         out << "ILParams ";
         ElemParams<IntType>::doprint(out);

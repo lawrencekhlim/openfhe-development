@@ -212,7 +212,7 @@ Ciphertext<Element> LeveledSHEBase<Element>::EvalMult(ConstCiphertext<Element> c
     std::vector<Element>& cv = ciphertext->GetElements();
     for (auto& c : cv)
         c.SetFormat(Format::EVALUATION);
-
+    // Certified up to here
     auto algo = ciphertext->GetCryptoContext()->GetScheme();
 
     std::shared_ptr<std::vector<Element>> ab = algo->KeySwitchCore(cv[2], evalKey);
@@ -409,7 +409,8 @@ std::shared_ptr<std::map<uint32_t, EvalKey<Element>>> LeveledSHEBase<Element>::E
         (*evalKeys)[indx];
     }
     size_t sz = indexList.size();
-#pragma omp parallel for if (sz >= 4)
+    /* FIDESlib change */
+    //#pragma omp parallel for if (sz >= 4)
     for (size_t i = 0; i < sz; ++i) {
         PrivateKey<Element> privateKeyPermuted = std::make_shared<PrivateKeyImpl<Element>>(cc);
 

@@ -747,19 +747,22 @@ std::vector<int32_t> GetCollapsedFFTParams(uint32_t slots, uint32_t levelBudget,
     const uint32_t numRotationsRem = (1U << (remCollapse + 1)) - 1;
 
     // Computing the baby-step b and the giant-step g for the collapsed layers for decoding.
-    uint32_t g{0};
+    /** For GPU execution: smaller bStep*/
+    int32_t g;
     if (dim1 == 0 || dim1 > numRotations) {
         if (numRotations > 7) {
-            g = (1U << (layersCollapse / 2 + 2));
+            g = (1 << (int32_t(layersCollapse / 2) + 2));
+            //g = 1 << (((int)log2(numRotations) + 1) / 2 + 1);
         }
         else {
-            g = (1U << (layersCollapse / 2 + 1));
+            //g = (1 << (int32_t(layersCollapse / 2) + 1));
+            g = numRotations;
         }
     }
     else {
         g = dim1;
     }
-    uint32_t b = (numRotations + 1) / g;
+    int32_t b = (numRotations + g - 1) / g;
 
     uint32_t bRem{0};
     uint32_t gRem{0};
@@ -767,12 +770,15 @@ std::vector<int32_t> GetCollapsedFFTParams(uint32_t slots, uint32_t levelBudget,
     // bool flagRem = (remCollapse == 0) ? false : true;
     if (remCollapse != 0) {
         if (numRotationsRem > 7) {
-            gRem = (1U << (remCollapse / 2 + 2));
+
+            gRem = (1 << (int32_t(remCollapse / 2) + 2));
+            //gRem = 1 << (((int)log2(numRotationsRem) + 1) / 2 + 1);
         }
         else {
-            gRem = (1U << (remCollapse / 2 + 1));
+            //gRem = (1 << (int32_t(remCollapse / 2) + 1));
+            gRem = numRotationsRem;
         }
-        bRem = (numRotationsRem + 1) / gRem;
+        bRem = (numRotationsRem + gRem - 1) / gRem;
     }
 
     // If this return statement changes then CKKS_BOOT_PARAMS should be altered as well

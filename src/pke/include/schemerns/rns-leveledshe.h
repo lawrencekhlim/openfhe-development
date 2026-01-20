@@ -300,7 +300,7 @@ public:
     Ciphertext<DCRTPoly> ComposedEvalMult(ConstCiphertext<DCRTPoly> ciphertext1, ConstCiphertext<DCRTPoly> ciphertext2,
                                           const EvalKey<DCRTPoly> evalKey) const override;
 
-protected:
+public:
     /////////////////////////////////////
     // RNS Core
     /////////////////////////////////////

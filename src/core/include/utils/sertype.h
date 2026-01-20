@@ -41,7 +41,10 @@ namespace lbcrypto {
 namespace SerType {
 
 class SERJSON {};
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunneeded-internal-declaration"
 static const SERJSON JSON;  // should be const static to avoid compilation failure
+#pragma clang diagnostic pop
 
 class SERBINARY {};
 static const SERBINARY BINARY;  // should be const static to avoid compilation failure

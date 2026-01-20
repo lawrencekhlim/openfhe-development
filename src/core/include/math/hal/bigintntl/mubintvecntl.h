@@ -740,7 +740,7 @@ private:
     // enum to store the state of the
     ModulusState m_modulus_state;
 
-protected:
+public:
     bool IndexCheck(size_t index) const {
         return index < this->GetLength();
     }

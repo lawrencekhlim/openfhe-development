@@ -352,7 +352,7 @@ public:
         return 1;
     }
 
-protected:
+public:
     std::ostream& doprint(std::ostream& out) const override {
         out << "ILDCRTParams ";
         ElemParams<IntType>::doprint(out);
@@ -362,7 +362,7 @@ protected:
         return out << std::endl;
     }
 
-private:
+public:
     // array of smaller ILParams
     std::vector<std::shared_ptr<ILNativeParams>> m_params;
 };

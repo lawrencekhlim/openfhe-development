@@ -57,7 +57,7 @@ namespace lbcrypto {
 class CryptoParametersRNS : public CryptoParametersRLWE<DCRTPoly> {
     using ParmType = typename DCRTPoly::Params;
 
-protected:
+public:
     CryptoParametersRNS()
         : CryptoParametersRLWE<DCRTPoly>(),
           m_ksTechnique(BV),
@@ -1397,7 +1397,7 @@ public:
         return m_ckksDataType;
     }
 
-protected:
+public:
     /////////////////////////////////////
     // PrecomputeCRTTables
     /////////////////////////////////////

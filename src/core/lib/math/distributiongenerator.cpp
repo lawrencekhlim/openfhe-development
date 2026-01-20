@@ -34,6 +34,7 @@
   all other distribution generators
  */
 
+#include <cerrno>
 #include "math/distributiongenerator.h"
 #include "utils/prng/blake2engine.h"
 #include "utils/exception.h"

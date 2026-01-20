@@ -871,10 +871,16 @@ Ciphertext<DCRTPoly> AdvancedSHECKKSRNS::InnerEvalChebyshevPS(ConstCiphertext<DC
             qu = cc->EvalLinearWSumMutable(ctxs, weights);
             // the highest order coefficient will always be a power of two up to 2^{m-1} because q is "monic" but the Chebyshev rule adds a factor of 2
             // we don't need to increase the depth by multiplying the highest order coefficient, but instead checking and summing, since we work with m <= 4.
+
+
             Ciphertext<DCRTPoly> sum = T[k - 1]->Clone();
             for (uint32_t i = 0; i < log2(divqr->q.back()); i++) {
                 sum = cc->EvalAdd(sum, sum);
             }
+            /*
+            Ciphertext<DCRTPoly> sum = cc->EvalMult(T[k - 1], divqr->q.back());
+            cc->RescaleInPlace(sum);
+            */
             cc->EvalAddInPlace(qu, sum);
         }
         else {
@@ -890,7 +896,7 @@ Ciphertext<DCRTPoly> AdvancedSHECKKSRNS::InnerEvalChebyshevPS(ConstCiphertext<DC
         // The number of levels of qu is the same as the number of levels of T[k-1] or T[k-1] + 1.
         // No need to reduce it to T2[m-1] because it only reaches here when m = 2.
     }
-
+   
     Ciphertext<DCRTPoly> su;
 
     if (Degree(s2) > k) {
@@ -924,7 +930,7 @@ Ciphertext<DCRTPoly> AdvancedSHECKKSRNS::InnerEvalChebyshevPS(ConstCiphertext<DC
         // su = cc->LevelReduce(su, nullptr, su->GetElements()[0].GetNumOfElements() - Lm + 1) ;
         cc->LevelReduceInPlace(su, nullptr);
     }
-
+   
     Ciphertext<DCRTPoly> result;
 
     if (flag_c) {

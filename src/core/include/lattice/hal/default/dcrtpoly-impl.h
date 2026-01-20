@@ -714,11 +714,12 @@ void DCRTPolyImpl<VecType>::DropLastElements(size_t i) {
 template <typename VecType>
 void DCRTPolyImpl<VecType>::DropLastElementAndScale(const std::vector<NativeInteger>& QlQlInvModqlDivqlModq,
                                                     const std::vector<NativeInteger>& qlInvModq) {
+
     auto lastPoly(m_vectors.back());
     lastPoly.SetFormat(Format::COEFFICIENT);
     this->DropLastElement();
     size_t size{m_vectors.size()};
-
+/*
 #pragma omp parallel for num_threads(OpenFHEParallelControls.GetThreadLimit(size))
     for (size_t i = 0; i < size; ++i) {
         auto tmp = lastPoly;
@@ -731,6 +732,24 @@ void DCRTPolyImpl<VecType>::DropLastElementAndScale(const std::vector<NativeInte
         if (m_format == Format::COEFFICIENT)
             m_vectors[i].SwitchFormat();
     }
+*/
+
+
+#pragma omp parallel for num_threads(OpenFHEParallelControls.GetThreadLimit(size))
+    for (size_t i = 0; i < size; ++i) {
+        auto tmp = lastPoly;
+        tmp.SwitchModulus(m_vectors[i].GetModulus(), m_vectors[i].GetRootOfUnity(), 0, 0);
+
+        tmp *= QlQlInvModqlDivqlModq[i];
+        if (tmp.m_format == Format::COEFFICIENT) {
+            tmp.SwitchFormat();
+        }
+        m_vectors[i] *= qlInvModq[i];
+        m_vectors[i] += tmp;
+        //m_vectors[i] = tmp; // first test
+    }
+
+
 }
 
 /**
@@ -918,6 +937,7 @@ DCRTPolyImpl<VecType> DCRTPolyImpl<VecType>::ApproxSwitchCRTBasis(
     (defined(WITH_OPENMP) || (defined(__clang__) && !defined(WITH_NATIVEOPT)))
     uint32_t ringDim = m_params->GetRingDimension();
     std::vector<DoubleNativeInt> sum(sizeP);
+    //std::cout << "DIGIT[0][0] SCALE ";
     #pragma omp parallel for firstprivate(sum) num_threads(OpenFHEParallelControls.GetThreadLimit(8))
     for (uint32_t ri = 0; ri < ringDim; ++ri) {
         std::fill(sum.begin(), sum.end(), 0);
@@ -927,8 +947,9 @@ DCRTPolyImpl<VecType> DCRTPolyImpl<VecType>::ApproxSwitchCRTBasis(
             const auto xQHatInvModqi = m_vectors[i][ri]
                                            .ModMulFastConst(QHatInvModq[i], qi, QHatInvModqPrecon[i])
                                            .template ConvertToInt<uint64_t>();
-            for (uint32_t j = 0; j < sizeP; ++j)
+            for (uint32_t j = 0; j < sizeP; ++j) {
                 sum[j] += Mul128(xQHatInvModqi, QHatModpi[j].ConvertToInt<uint64_t>());
+            }
         }
         for (uint32_t j = 0; j < sizeP; ++j) {
             auto&& pj            = ans.m_vectors[j].GetModulus().template ConvertToInt<uint64_t>();
@@ -1005,9 +1026,44 @@ DCRTPolyImpl<VecType> DCRTPolyImpl<VecType>::ApproxModDown(
             partP.m_vectors[j] *= tInvModp[j];
     }
     partP.OverrideFormat(Format::COEFFICIENT);
+/*
+    std::cout << "INTT Special: \n";
+    for(auto & i_ : partP.m_vectors){
+        std::cout << i_.m_params->m_ciphertextModulus << " " << i_.m_params->m_rootOfUnity << ": ";
+        for(int j = 0; j < 2; ++j){
+            std::cout << i_.m_values->m_data.at(j).m_value << " ";
+        }
+        std::cout << std::endl;
+    }
+
+    std::cout << "Prescale moddown ";
+    for(auto & i : PHatInvModp){
+        std::cout << i << " ";
+    }
+    std::cout << std::endl;
+    std::cout << "Matrix moddown ";
+    for(auto & i : PHatModq){
+        for(auto & j : i) {
+            std::cout << j << " ";
+        }
+        std::cout << std::endl;
+    }
+*/
 
     auto partPSwitchedToQ =
         partP.ApproxSwitchCRTBasis(paramsP, paramsQ, PHatInvModp, PHatInvModpPrecon, PHatModq, modqBarrettMu);
+
+
+/*
+    std::cout << "Output ModDown: \n";
+    for(auto & i_ : partPSwitchedToQ.m_vectors){
+        std::cout << i_.m_params->m_ciphertextModulus << " " << i_.m_params->m_rootOfUnity << ": ";
+        for(int j = 0; j < 2; ++j){
+            std::cout << i_.m_values->m_data.at(j).m_value << " ";
+        }
+        std::cout << std::endl;
+    }
+*/
 
     // Combine the switched DCRTPoly with the Q part of this to get the result
     DCRTPolyImpl<VecType> ans(paramsQ, Format::EVALUATION, true);
@@ -1022,7 +1078,18 @@ DCRTPolyImpl<VecType> DCRTPolyImpl<VecType>::ApproxModDown(
             partPSwitchedToQ.m_vectors[i] *= t;
         partPSwitchedToQ.m_vectors[i].SetFormat(Format::EVALUATION);
         ans.m_vectors[i] = (m_vectors[i] - partPSwitchedToQ.m_vectors[i]) * PInvModq[i];
+        //std::cout << PInvModq[i].m_value << " ";
     }
+/*
+    std::cout << " Output ModDown after sub mult: \n";
+    for(auto & i_ : ans.m_vectors){
+        std::cout << i_.m_params->m_ciphertextModulus << " " << i_.m_params->m_rootOfUnity << ": ";
+        for(int  j = 0; j < 2; ++j){
+            std::cout << i_.m_values->m_data.at(j).m_value << " ";
+        }
+        std::cout << std::endl;
+    }
+*/
     return ans;
 }
 

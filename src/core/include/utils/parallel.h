@@ -35,7 +35,7 @@
 
 #ifndef SRC_CORE_LIB_UTILS_PARALLEL_H_
 #define SRC_CORE_LIB_UTILS_PARALLEL_H_
-
+#include <cerrno>
 #ifdef PARALLEL
     #include <omp.h>
 #endif
